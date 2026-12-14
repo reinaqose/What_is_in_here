@@ -1,26 +1,10 @@
-# What Are These People Talking About?
+# Project 5, Group D: what are these people talking about?
 
-**Project 5 — Group D | Unsupervised Learning**
+**What we found.** From the words alone (TF-IDF, 50 SVD components, k-means with k = 4), the four newsgroups (sci.space, comp.graphics, rec.autos, rec.sport.baseball) come out as four recognisable clusters: baseball, space, cars, and a graphics / help-requests group. After the fact, 84% of posts sit in the cluster named for their true category (adjusted Rand 0.61). The groupings are highly repeatable under resampling (stability 0.95 / 0.92 / 0.91 at k = 3 / 4 / 5). Scaling the terms made no difference (0.59 vs 0.61); standardising the SVD components ruined the result (0.11).
 
-## Project Overview
+**What we would not claim.** The data do not choose k = 4 on their own: elbow, silhouette and BIC were all uninformative, and k = 4 rests partly on the brief. The result is method-dependent (Ward and a Gaussian mixture reach only about two thirds). The stability check is weak evidence: column-shuffled noise scored 0.83 at k = 4, and with sci.electronics added stability stayed at 0.93 while agreement with the real categories fell to 0.38. The naming was not blind (the namer had read the brief listing the four categories), and the graphics / help cluster is only 69% graphics, so nobody should auto-route posts with it.
 
-In this project, we explore discussion posts from the 20 Newsgroups dataset to discover their topics from the words they contain. The selected categories are `sci.space`, `comp.graphics`, `rec.autos` and `rec.sport.baseball`. We remove headers, footers, quoted replies and posts with fewer than 10 words. We use TF-IDF to represent the text numerically, compare standardized and non-standardized data, and apply TruncatedSVD with 100 components followed by normalization. We compare K-Means, Gaussian Mixture Models and Agglomerative Clustering with Ward linkage. To select the number of clusters, we evaluate k values from 2 to 8 using the Elbow Method, Silhouette Score and BIC, with resampling stability used to resolve disagreements. We examine the 15 highest-weighted words in each cluster, representative posts and cluster-level silhouette scores to support topic naming. True category labels are reserved for the final evaluation using Adjusted Rand Index, a cross-tabulation and cluster purity.
+## Running it
+`notebook.ipynb` reads only `data/newsgroups4.pkl` and `data/newsgroups5.pkl` (the cache; the second is used for the optional sci.electronics extension), so it runs top to bottom offline. Python packages: numpy, pandas, scipy, scikit-learn, matplotlib.
 
-## Findings and Limitations
-
-The notebook is designed to determine whether the discovered groups represent meaningful discussion topics and whether they remain stable when the data is resampled. The final cluster count, stability scores, topic names and agreement with the original categories still need to be recorded after execution. Although the category names are known from the dataset selection, their labels are not used to fit the models or choose the number of clusters. Stable clusters do not necessarily prove that natural topics exist, and a post may discuss multiple topics even though K-Means assigns it to only one cluster. Since we deliberately selected four different categories and removed short posts, we cannot assume that the results generalize to all text datasets. The clustering should not be used to automatically filter or delete posts.
-
-## Running the Notebook
-
-Install the required libraries:
-
-```bash
-pip install numpy pandas matplotlib scipy scikit-learn jupyter
-```
-
-Open `notebook.ipynb` in Jupyter or VS Code and run the cells in order. The first execution requires internet access to download the dataset. The notebook caches texts and labels separately in `data/` for subsequent offline runs. Complete the initial expectations and assign cluster names before running the final label evaluation.
-
-## Source
-
-- [Project 5 — What is in here?](https://evisp.github.io/ml-handbook/projects/what-is-in-here/)
-- Dataset: Scikit-learn 20 Newsgroups
+The caches contain the same posts as `fetch_20newsgroups(subset="all", remove=("headers","footers","quotes"))` for those categories (3,944 and 4,928 posts). In our sandbox the scikit-learn download host was unreachable, so they were built from a GitHub mirror of the raw 20 Newsgroups archive (gensim-data) and run through scikit-learn's own header, quote and footer strippers. On your own machine you can rebuild them with `fetch_20newsgroups` instead, and verify the sizes match.
